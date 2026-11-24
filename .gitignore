@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual env
+venv/
+.venv/
+env/
+
+# Secrets - NEVER push this to GitHub
+.env
+*.key
+credentials.json
+client_secret.json
+
+# Data - too big / private, don't push raw data
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
