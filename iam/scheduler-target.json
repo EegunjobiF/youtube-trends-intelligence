@@ -1,0 +1,6 @@
+{
+  "Arn": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:youtube-trending-collector",
+  "RoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/youtube-collector-scheduler-role",
+  "Input": "{}",
+  "RetryPolicy": { "MaximumRetryAttempts": 2, "MaximumEventAgeInSeconds": 3600 }
+}

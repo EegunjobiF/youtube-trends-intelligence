@@ -1,0 +1,7 @@
+# Local development only. The Lambda runtime already bundles boto3,
+# and lambda_function.py uses only the standard library otherwise.
+boto3>=1.34
+pandas>=2.1
+python-dotenv>=1.0
+notebook>=7.0
+pytest>=8.0
