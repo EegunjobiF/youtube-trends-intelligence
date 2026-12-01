@@ -1,0 +1,32 @@
+cluster_key,topic_name,topic_type,confidence
+0,Royal Wedding (Harry & Meghan),event,high
+1,Film & Pop-Culture Analysis,subject,low
+2,"Science, Curiosity & Explainers",subject,low
+3,General / Mixed,residual,low
+4,French-Language Entertainment,language,high
+5,Pakistani TV Drama,language,high
+6,General / Mixed,residual,low
+7,Tamil TV Serials,language,medium
+8,"News, Commentary & Current Affairs",subject,medium
+9,Football Highlights & Matches,subject,high
+10,Trump & US Politics,subject,high
+11,Music Releases,subject,medium
+12,Gaming,subject,low
+13a,Marvel & Superhero Films,franchise,medium
+13b,Joe Rogan & MMA,channel,medium
+14,Late-Night Political Satire,channel,high
+15,"DIY, Crafts & Life Hacks",subject,high
+16,Makeup & Beauty,subject,high
+17,NBA Basketball,subject,high
+18,Hip-Hop News & Interviews,channel,high
+19,Awards Shows & Pop Performances,subject,medium
+20,RuPaul's Drag Race,franchise,high
+21,Movie Trailers,subject,high
+22,Logan Paul & Reaction Videos,event,high
+23,Music Releases,subject,medium
+24,Tech Reviews & Unboxing,subject,high
+25,Challenge Videos,format,high
+26,Star Wars: The Last Jedi,franchise,high
+27,Food & Cooking,subject,high
+28,Punjabi Songs,language,high
+29,Late-Night Comedy Clips & Sketches,subject,medium
