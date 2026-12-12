@@ -1,0 +1,209 @@
+{
+  "all regions and categories": {
+    "note": "",
+    "briefs": [
+      {
+        "topic": "Logan Paul & Reaction Videos",
+        "scope": "all regions and categories",
+        "evidence": "moderate",
+        "videos": 39,
+        "observations": 135,
+        "observed_share": 0.4962962962962963,
+        "predicted_share": 0.5333333333333333,
+        "leading_category": "Entertainment",
+        "leading_region": "US",
+        "titles": [
+          "YOUTUBERS REACT TO THIS IS AMERICA MEMES",
+          "PARENTS REACT TO 6IX9INE (Tekashi69)",
+          "Erika Costell - Chitty Bang ft. Jake Paul (Official Music Video)"
+        ],
+        "text": "CONTENT OPPORTUNITY: Logan Paul & Reaction Videos  [all regions and categories]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 39 videos, 135 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 49.6% of observations outgrew comparable videos of the same region, age and category (90% interval 32.8% to 68.7%); across all topics in this scope: 42.1%.\n- Median next-day view growth: 6.1%; median growth relative to comparable videos: -0.001 log points.\n- Most common category: Entertainment (66.7% of observations); most common region: US (43.7%).\n- Videos that outgrew their peers most consistently:\n    * \"YOUTUBERS REACT TO THIS IS AMERICA MEMES\" (US; 6 observations; +0.09 log points versus peers)\n    * \"PARENTS REACT TO 6IX9INE (Tekashi69)\" (CA; 3 observations; +0.08 log points versus peers)\n    * \"Erika Costell - Chitty Bang ft. Jake Paul (Official Music Video)\" (US; 18 observations; +0.04 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 53.3% of observations were flagged as high-growth (90% interval 37.4% to 71.7%); across all topics in this scope: 42.7%.\n- 28.9% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Moderate: both shares are above the all-topic level, but at least one interval overlaps it.\n- Trend: the predicted share changed by +2.9 percentage points compared with the previous 28 days.\n- Suggested direction: Consider testing this topic, building the video around Entertainment formats for US viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      },
+      {
+        "topic": "Music Releases",
+        "scope": "all regions and categories",
+        "evidence": "moderate",
+        "videos": 180,
+        "observations": 2185,
+        "observed_share": 0.4677345537757437,
+        "predicted_share": 0.5185354691075514,
+        "leading_category": "Music",
+        "leading_region": "GB",
+        "titles": [
+          "BIG SHAQ - MAN DON'T DANCE (OFFICIAL MUSIC VIDEO)",
+          "Calvin Harris, Dua Lipa - One Kiss (ZHU Remix) (Audio)",
+          "Rita Ora - Girls ft. Cardi B, Bebe Rexha & Charli XCX (Official Video)"
+        ],
+        "text": "CONTENT OPPORTUNITY: Music Releases  [all regions and categories]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 180 videos, 2,185 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 46.8% of observations outgrew comparable videos of the same region, age and category (90% interval 42.0% to 52.2%); across all topics in this scope: 42.1%.\n- Median next-day view growth: 4.4%; median growth relative to comparable videos: -0.002 log points.\n- Most common category: Music (93.2% of observations); most common region: GB (61.6%).\n- Videos that outgrew their peers most consistently:\n    * \"BIG SHAQ - MAN DON'T DANCE (OFFICIAL MUSIC VIDEO)\" (CA; 5 observations; +0.31 log points versus peers)\n    * \"Calvin Harris, Dua Lipa - One Kiss (ZHU Remix) (Audio)\" (GB; 13 observations; +0.11 log points versus peers)\n    * \"Rita Ora - Girls ft. Cardi B, Bebe Rexha & Charli XCX (Official Video)\" (GB; 11 observations; +0.10 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 51.9% of observations were flagged as high-growth (90% interval 47.5% to 56.9%); across all topics in this scope: 42.7%.\n- 7.1% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Moderate: both shares are above the all-topic level, but at least one interval overlaps it.\n- Trend: the predicted share changed by -4.6 percentage points compared with the previous 28 days.\n- Suggested direction: Consider testing this topic, building the video around Music formats for GB viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      },
+      {
+        "topic": "French-Language Entertainment",
+        "scope": "all regions and categories",
+        "evidence": "moderate",
+        "videos": 49,
+        "observations": 104,
+        "observed_share": 0.5961538461538461,
+        "predicted_share": 0.5,
+        "leading_category": "Education",
+        "leading_region": "CA",
+        "titles": [
+          "Sergio Ramos y Demarco Flamenco - Otra estrella en tu coraz\u00f3n (Videoclip Oficial) #VAMOSESPA\u00d1A",
+          "435",
+          "ON TESTE DES V\u00c9HICULES IMPROBABLES"
+        ],
+        "text": "CONTENT OPPORTUNITY: French-Language Entertainment  [all regions and categories]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 49 videos, 104 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 59.6% of observations outgrew comparable videos of the same region, age and category (90% interval 45.4% to 68.4%); across all topics in this scope: 42.1%.\n- Median next-day view growth: 21.2%; median growth relative to comparable videos: +0.006 log points.\n- Most common category: Education (24.0% of observations); most common region: CA (68.3%).\n- Videos that outgrew their peers most consistently:\n    * \"Sergio Ramos y Demarco Flamenco - Otra estrella en tu coraz\u00f3n (Videoclip Oficial) #VAMOSESPA\u00d1A\" (GB; 12 observations; +0.07 log points versus peers)\n    * \"435\" (US; 24 observations; +0.01 log points versus peers)\n    * \"ON TESTE DES V\u00c9HICULES IMPROBABLES\" (CA; 3 observations; -0.01 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 50.0% of observations were flagged as high-growth (90% interval 36.8% to 58.4%); across all topics in this scope: 42.7%.\n- 44.2% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Moderate: both shares are above the all-topic level, but at least one interval overlaps it.\n- Trend: the predicted share changed by +8.1 percentage points compared with the previous 28 days.\n- Suggested direction: Consider testing this topic, building the video around Education formats for CA viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      }
+    ]
+  },
+  "US": {
+    "note": "",
+    "briefs": [
+      {
+        "topic": "Music Releases",
+        "scope": "US",
+        "evidence": "moderate",
+        "videos": 55,
+        "observations": 683,
+        "observed_share": 0.4158125915080527,
+        "predicted_share": 0.5578330893118595,
+        "leading_category": "Music",
+        "leading_region": "US",
+        "titles": [
+          "Liam Payne & J Balvin - Familiar (Official Video)",
+          "Maroon 5 - Girls Like You ft. Cardi B",
+          "MNEK - Colour (Lyric Video) ft. Hailee Steinfeld"
+        ],
+        "text": "CONTENT OPPORTUNITY: Music Releases  [US]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 55 videos, 683 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 41.6% of observations outgrew comparable videos of the same region, age and category (90% interval 34.4% to 48.3%); across all topics in this scope: 36.0%.\n- Median next-day view growth: 5.1%; median growth relative to comparable videos: -0.006 log points.\n- Most common category: Music (91.2% of observations); most common region: US (100.0%).\n- Videos that outgrew their peers most consistently:\n    * \"Liam Payne & J Balvin - Familiar (Official Video)\" (US; 10 observations; +0.09 log points versus peers)\n    * \"Maroon 5 - Girls Like You ft. Cardi B\" (US; 8 observations; +0.06 log points versus peers)\n    * \"MNEK - Colour (Lyric Video) ft. Hailee Steinfeld\" (US; 8 observations; +0.04 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 55.8% of observations were flagged as high-growth (90% interval 48.0% to 62.9%); across all topics in this scope: 37.9%.\n- 5.1% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Moderate: both shares are above the all-topic level, but at least one interval overlaps it.\n- Trend: the predicted share changed by -10.0 percentage points compared with the previous 28 days.\n- Suggested direction: Consider testing this topic, building the video around Music formats for US viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      },
+      {
+        "topic": "Movie Trailers",
+        "scope": "US",
+        "evidence": "moderate",
+        "videos": 41,
+        "observations": 386,
+        "observed_share": 0.42487046632124353,
+        "predicted_share": 0.4274611398963731,
+        "leading_category": "Entertainment",
+        "leading_region": "US",
+        "titles": [
+          "Madden NFL 19 \u2013 Official Reveal Trailer",
+          "Halloween - Official Trailer (HD)",
+          "A STAR IS BORN - Official Trailer 1"
+        ],
+        "text": "CONTENT OPPORTUNITY: Movie Trailers  [US]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 41 videos, 386 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 42.5% of observations outgrew comparable videos of the same region, age and category (90% interval 33.3% to 53.1%); across all topics in this scope: 36.0%.\n- Median next-day view growth: 1.7%; median growth relative to comparable videos: -0.003 log points.\n- Most common category: Entertainment (37.3% of observations); most common region: US (100.0%).\n- Videos that outgrew their peers most consistently:\n    * \"Madden NFL 19 \u2013 Official Reveal Trailer\" (US; 4 observations; +0.06 log points versus peers)\n    * \"Halloween - Official Trailer (HD)\" (US; 5 observations; +0.06 log points versus peers)\n    * \"A STAR IS BORN - Official Trailer 1\" (US; 6 observations; +0.06 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 42.7% of observations were flagged as high-growth (90% interval 34.0% to 52.8%); across all topics in this scope: 37.9%.\n- 8.5% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Moderate: both shares are above the all-topic level, but at least one interval overlaps it.\n- Trend: the predicted share changed by +5.4 percentage points compared with the previous 28 days.\n- Suggested direction: Consider testing this topic, building the video around Entertainment formats for US viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      },
+      {
+        "topic": "Science, Curiosity & Explainers",
+        "scope": "US",
+        "evidence": "moderate",
+        "videos": 70,
+        "observations": 740,
+        "observed_share": 0.42162162162162165,
+        "predicted_share": 0.40945945945945944,
+        "leading_category": "Entertainment",
+        "leading_region": "US",
+        "titles": [
+          "I could NOT RESIST! This track is Ridiculous. Congrats, Jaden.",
+          "Keith Urban - Coming Home ft. Julia Michaels",
+          "10 Mythical Heroes that Actually Existed"
+        ],
+        "text": "CONTENT OPPORTUNITY: Science, Curiosity & Explainers  [US]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 70 videos, 740 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 42.2% of observations outgrew comparable videos of the same region, age and category (90% interval 34.8% to 48.9%); across all topics in this scope: 36.0%.\n- Median next-day view growth: 1.9%; median growth relative to comparable videos: -0.004 log points.\n- Most common category: Entertainment (21.9% of observations); most common region: US (100.0%).\n- Videos that outgrew their peers most consistently:\n    * \"I could NOT RESIST! This track is Ridiculous. Congrats, Jaden.\" (US; 3 observations; +0.14 log points versus peers)\n    * \"Keith Urban - Coming Home ft. Julia Michaels\" (US; 11 observations; +0.07 log points versus peers)\n    * \"10 Mythical Heroes that Actually Existed\" (US; 4 observations; +0.05 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 40.9% of observations were flagged as high-growth (90% interval 34.5% to 47.6%); across all topics in this scope: 37.9%.\n- 6.4% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Moderate: both shares are above the all-topic level, but at least one interval overlaps it.\n- Trend: the predicted share changed by -2.2 percentage points compared with the previous 28 days.\n- Suggested direction: Consider testing this topic, building the video around Entertainment formats for US viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      }
+    ]
+  },
+  "GB": {
+    "note": "Only 2 topic(s) meet the 30-video minimum in this scope.",
+    "briefs": [
+      {
+        "topic": "Music Releases",
+        "scope": "GB",
+        "evidence": "moderate",
+        "videos": 99,
+        "observations": 1345,
+        "observed_share": 0.4862453531598513,
+        "predicted_share": 0.4855018587360595,
+        "leading_category": "Music",
+        "leading_region": "GB",
+        "titles": [
+          "Calvin Harris, Dua Lipa - One Kiss (ZHU Remix) (Audio)",
+          "Rita Ora - Girls ft. Cardi B, Bebe Rexha & Charli XCX (Official Video)",
+          "A$AP Rocky - Praise The Lord (Da Shine) (Official Video) ft. Skepta"
+        ],
+        "text": "CONTENT OPPORTUNITY: Music Releases  [GB]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 99 videos, 1,345 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 48.6% of observations outgrew comparable videos of the same region, age and category (90% interval 42.0% to 54.2%); across all topics in this scope: 43.9%.\n- Median next-day view growth: 3.4%; median growth relative to comparable videos: -0.001 log points.\n- Most common category: Music (95.6% of observations); most common region: GB (100.0%).\n- Videos that outgrew their peers most consistently:\n    * \"Calvin Harris, Dua Lipa - One Kiss (ZHU Remix) (Audio)\" (GB; 11 observations; +0.10 log points versus peers)\n    * \"Rita Ora - Girls ft. Cardi B, Bebe Rexha & Charli XCX (Official Video)\" (GB; 7 observations; +0.09 log points versus peers)\n    * \"A$AP Rocky - Praise The Lord (Da Shine) (Official Video) ft. Skepta\" (GB; 8 observations; +0.08 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 48.6% of observations were flagged as high-growth (90% interval 41.7% to 54.2%); across all topics in this scope: 43.4%.\n- 3.6% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Moderate: both shares are above the all-topic level, but at least one interval overlaps it.\n- Trend: the predicted share changed by -2.8 percentage points compared with the previous 28 days.\n- Suggested direction: Consider testing this topic, building the video around Music formats for GB viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      },
+      {
+        "topic": "Movie Trailers",
+        "scope": "GB",
+        "evidence": "moderate",
+        "videos": 45,
+        "observations": 383,
+        "observed_share": 0.4464751958224543,
+        "predicted_share": 0.46736292428198434,
+        "leading_category": "Film & Animation",
+        "leading_region": "GB",
+        "titles": [
+          "CHRISTOPHER ROBIN Official Trailer #2 (2018) Winnie The Pooh Disney Movie HD",
+          "Peppermint Trailer #1 (2018) | Movieclips Trailers",
+          "Halloween - Official Trailer (HD)"
+        ],
+        "text": "CONTENT OPPORTUNITY: Movie Trailers  [GB]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 45 videos, 383 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 44.6% of observations outgrew comparable videos of the same region, age and category (90% interval 34.0% to 53.9%); across all topics in this scope: 43.9%.\n- Median next-day view growth: 1.5%; median growth relative to comparable videos: -0.001 log points.\n- Most common category: Film & Animation (50.1% of observations); most common region: GB (100.0%).\n- Videos that outgrew their peers most consistently:\n    * \"CHRISTOPHER ROBIN Official Trailer #2 (2018) Winnie The Pooh Disney Movie HD\" (GB; 4 observations; +0.15 log points versus peers)\n    * \"Peppermint Trailer #1 (2018) | Movieclips Trailers\" (GB; 5 observations; +0.08 log points versus peers)\n    * \"Halloween - Official Trailer (HD)\" (GB; 5 observations; +0.05 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 46.7% of observations were flagged as high-growth (90% interval 36.3% to 56.4%); across all topics in this scope: 43.4%.\n- 9.7% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Moderate: both shares are above the all-topic level, but at least one interval overlaps it.\n- Trend: the predicted share changed by -8.5 percentage points compared with the previous 28 days.\n- Suggested direction: Consider testing this topic, building the video around Film & Animation formats for GB viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      }
+    ]
+  },
+  "CA": {
+    "note": "",
+    "briefs": [
+      {
+        "topic": "Royal Wedding (Harry & Meghan)",
+        "scope": "CA",
+        "evidence": "strong",
+        "videos": 45,
+        "observations": 74,
+        "observed_share": 0.6486486486486487,
+        "predicted_share": 0.7702702702702703,
+        "leading_category": "News & Politics",
+        "leading_region": "CA",
+        "titles": [
+          "Prince Harry & Meghan Markle's Royal Wedding Live at the O2 London - TREVOR NOAH",
+          "ROYAL WEDDING \u2014 A Bad Lip Reading",
+          "Prince Harry and Meghan Markle's wedding cake"
+        ],
+        "text": "CONTENT OPPORTUNITY: Royal Wedding (Harry & Meghan)  [CA]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 45 videos, 74 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 64.9% of observations outgrew comparable videos of the same region, age and category (90% interval 54.5% to 75.7%); across all topics in this scope: 53.9%.\n- Median next-day view growth: 30.7%; median growth relative to comparable videos: +0.064 log points.\n- Most common category: News & Politics (41.9% of observations); most common region: CA (100.0%).\n- Videos that outgrew their peers most consistently:\n    * \"Prince Harry & Meghan Markle's Royal Wedding Live at the O2 London - TREVOR NOAH\" (CA; 3 observations; +0.35 log points versus peers)\n    * \"ROYAL WEDDING \u2014 A Bad Lip Reading\" (CA; 3 observations; +0.17 log points versus peers)\n    * \"Prince Harry and Meghan Markle's wedding cake\" (CA; 3 observations; +0.13 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 77.0% of observations were flagged as high-growth (90% interval 69.1% to 84.1%); across all topics in this scope: 53.7%.\n- 59.5% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Strong: both the observed and the predicted share are clearly above the all-topic level.\n- Caution: this topic is tied to a specific event, so past growth may not repeat.\n- Suggested direction: Prioritise this topic, building the video around News & Politics formats for CA viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      },
+      {
+        "topic": "Movie Trailers",
+        "scope": "CA",
+        "evidence": "strong",
+        "videos": 49,
+        "observations": 104,
+        "observed_share": 0.6538461538461539,
+        "predicted_share": 0.7115384615384616,
+        "leading_category": "Entertainment",
+        "leading_region": "CA",
+        "titles": [
+          "Christopher Robin Official Trailer",
+          "Destination Wedding Trailer #1 (2018) | Movieclips Trailers",
+          "SERENITY Official Trailer (2018) Matthew McConaughey, Anne Hathaway Movie HD"
+        ],
+        "text": "CONTENT OPPORTUNITY: Movie Trailers  [CA]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 49 videos, 104 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 65.4% of observations outgrew comparable videos of the same region, age and category (90% interval 57.0% to 73.9%); across all topics in this scope: 53.9%.\n- Median next-day view growth: 25.6%; median growth relative to comparable videos: +0.046 log points.\n- Most common category: Entertainment (42.3% of observations); most common region: CA (100.0%).\n- Videos that outgrew their peers most consistently:\n    * \"Christopher Robin Official Trailer\" (CA; 4 observations; +0.32 log points versus peers)\n    * \"Destination Wedding Trailer #1 (2018) | Movieclips Trailers\" (CA; 4 observations; +0.24 log points versus peers)\n    * \"SERENITY Official Trailer (2018) Matthew McConaughey, Anne Hathaway Movie HD\" (CA; 4 observations; +0.19 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 71.2% of observations were flagged as high-growth (90% interval 63.0% to 80.2%); across all topics in this scope: 53.7%.\n- 43.3% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Strong: both the observed and the predicted share are clearly above the all-topic level.\n- Suggested direction: Prioritise this topic, building the video around Entertainment formats for CA viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      },
+      {
+        "topic": "DIY, Crafts & Life Hacks",
+        "scope": "CA",
+        "evidence": "strong",
+        "videos": 36,
+        "observations": 55,
+        "observed_share": 0.7272727272727273,
+        "predicted_share": 0.6727272727272727,
+        "leading_category": "Howto & Style",
+        "leading_region": "CA",
+        "titles": [
+          "1 in MILLION BLUE LOBSTER CAUGHT in STORM DRAIN!",
+          "8 Survival Myths That Will Definitely Make Things Worse",
+          "I Went To Japan To Make The Most Difficult Omelet"
+        ],
+        "text": "CONTENT OPPORTUNITY: DIY, Crafts & Life Hacks  [CA]\nEvidence window: 17 May 2018 to 13 Jun 2018 | 36 videos, 55 observations (videos with a next-day record, aged one day or more)\n\nHISTORICAL EVIDENCE (observed outcomes)\n- 72.7% of observations outgrew comparable videos of the same region, age and category (90% interval 61.2% to 82.2%); across all topics in this scope: 53.9%.\n- Median next-day view growth: 51.1%; median growth relative to comparable videos: +0.126 log points.\n- Most common category: Howto & Style (50.9% of observations); most common region: CA (100.0%).\n- Videos that outgrew their peers most consistently:\n    * \"1 in MILLION BLUE LOBSTER CAUGHT in STORM DRAIN!\" (CA; 3 observations; +0.22 log points versus peers)\n    * \"8 Survival Myths That Will Definitely Make Things Worse\" (CA; 3 observations; +0.19 log points versus peers)\n    * \"I Went To Japan To Make The Most Difficult Omelet\" (CA; 4 observations; +0.11 log points versus peers)\n\nMODEL ESTIMATE (frozen model, evaluated out of sample; an estimate, not a guarantee)\n- 67.3% of observations were flagged as high-growth (90% interval 54.5% to 78.3%); across all topics in this scope: 53.7%.\n- 61.8% of these observations are first appearances, where the model is less accurate (test ROC-AUC 0.75, against 0.91 when a previous day exists).\n\nINTERPRETATION (rule-based reading of the evidence above)\n- Evidence strength. Strong: both the observed and the predicted share are clearly above the all-topic level.\n- Trend: the predicted share changed by -2.4 percentage points compared with the previous 28 days.\n- Suggested direction: Prioritise this topic, building the video around Howto & Style formats for CA viewers, and use the example titles for angle research (not as templates to copy).\n- Limits: these are historical associations among videos that already trended, measured relative to comparable videos. Topics are text-similarity groupings, and growth is not caused by topic membership."
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+column,reason
+"target, log_growth, absolute_growth, views_decreased",Outcome of the prediction task
+"next_date, next_views, gap_days, next_day_status",Describe the next observation (future information)
+"threshold, threshold_level",Derived from the target definition
+views_quintile,"Computed across all periods, including validation and test"
+"age_group, video_age_days",Duplicate or superseded age variables
+age_days,Replaced by log_age_days to limit the long tail
+"views, likes, comment_count",Used only through log and rate transforms
+"video_id, channel_title",Identifiers; encourage memorisation of individual videos or channels
+"title, tags, description",Free text; already summarised by the Step 11 topic labels
+thumbnail_link,URL with no usable content signal without image processing
+video_error_or_removed,3 training rows against 71 test rows; too sparse to learn from
+"publish_time, trending_date, split",Raw dates and administrative columns; used only to derive features and partitions
+"publish_hour, hour_sin, hour_cos",Mostly re-encode within-band age (age is measured to midnight); no validation benefit when ablated

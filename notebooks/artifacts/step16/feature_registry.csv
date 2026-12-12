@@ -1,0 +1,17 @@
+feature,type,construction,justification
+log_age_days,numeric,"age at end of trending day, log1p",Age is the dominant growth driver (Step 13.3); log limits the old-video tail
+age_band,categorical,"Step 15 bands (<1, 1-2, 2-3, 3-7, 7-14, 14+)",Matches the target's comparison groups; lets linear models capture non-linear age effects
+log_views,numeric,log1p(views),Current audience size; views are heavily right-skewed
+log_likes,numeric,log1p(likes); missing when ratings are disabled,Current engagement level
+log_comments,numeric,log1p(comment_count); missing when comments are disabled,Current engagement level
+like_rate,numeric,likes / views; missing when ratings are disabled,Engagement intensity independent of size
+comment_rate,numeric,comment_count / views; missing when comments are disabled,Engagement intensity independent of size
+comments_disabled,binary,platform flag on the observation,Explains missing comment features
+ratings_disabled,binary,platform flag on the observation,Explains missing like features
+day_of_week,categorical,weekday of trending_date,Weekly attention cycle; weak training-period signal
+region,categorical,source region,Regions differ strongly in growth behaviour (Step 13.2)
+category_id,categorical,YouTube category (row level),Same grouping used in the Step 15 thresholds
+topic_name,categorical,"Step 11 topic label (reused, not refitted)","Content theme; labels are analytical groupings, not exact subjects"
+prev_log_growth,numeric,log1p(views_t) - log1p(views_t-1); missing without a previous-day row,Short-term momentum from the past only
+log_prior_streak,numeric,log1p(consecutive prior days in the chart),Time already spent trending
+has_prev_day,binary,previous-day observation exists,Distinguishes unobserved from zero growth (Step 13.1)
