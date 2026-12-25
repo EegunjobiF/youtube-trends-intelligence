@@ -1,17 +1,17 @@
 # ============================================================
-# YouTubePulse - Streamlit app (frozen ML system + Google Gemini)
+# YouTubePulse - Streamlit app (frozen ML system + language model backend)
 # ============================================================
+import logging
 import os
-from datetime import date, datetime, time, timedelta, timezone
+import re
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+import google.generativeai as genai
 import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
-
-# Gemini
-import google.generativeai as genai
 
 st.set_page_config(page_title="YouTubePulse", page_icon="📊", layout="wide")
 
@@ -28,18 +28,58 @@ CATEGORY_NAMES = {
     23: "Comedy", 24: "Entertainment", 25: "News & Politics", 26: "Howto & Style",
     27: "Education", 28: "Science & Technology", 29: "Nonprofits & Activism",
 }
-DEFAULT_MODEL_PATH = "pulse_model.joblib"
 
-GEMINI_MODELS = [
-    "gemini-2.0-flash",
-    "gemini-1.5-flash",
-    "gemini-1.5-pro",
-]
+# Backend settings (not shown in the UI)
+MODEL_PATH = "pulse_model.joblib"
+LLM_MODEL = "gemini-3.8-flash"
+LLM_TEMPERATURE = 0.4
+
+# ------------------------------------------------------------
+# Display helpers (affect on screen text only)
+# ------------------------------------------------------------
+def clean_text(value) -> str:
+    """Remove hyphens and dashes between words, but KEEP hyphens between numbers like 18-34."""
+    lines = []
+    for line in str(value).split("\n"):
+        stripped = line.strip()
+        # Keep markdown table separators, which are never visible
+        if "|" in stripped and re.fullmatch(r"[|:\-\s]+", stripped):
+            lines.append(line)
+            continue
+        # Drop horizontal rules
+        if re.fullmatch(r"[-–—]{3,}", stripped):
+            lines.append("")
+            continue
+        line = re.sub(r"^(\s*)[-–—]\s+", r"\1* ", line)              # bullets
+        # Do NOT convert number to number ranges. Keep 18-34, 5-7, 8-12 as is.
+        line = re.sub(r"(?<!\w)[-−](?=\d)", "minus ", line)          # negatives
+        line = re.sub(r"\s*[—–]\s*|\s+-\s+", ", ", line)             # punctuation dashes
+        # Replace hyphens only when NOT between two digits (word compounds only)
+        line = re.sub(r"(?<!\d)[-‐‑‒]|[-‐‑‒](?!\d)", " ", line)
+        lines.append(line)
+    return "\n".join(lines)
+
+def clean_age_band(band: str) -> str:
+    if band.startswith("<"):
+        return f"Under {band[1:]}"
+    if band.endswith("+"):
+        return f"{band[:-1]} Plus"
+    return clean_text(band)
+
+def get_api_key() -> str:
+    """Read the key from the environment or Streamlit secrets. Never displayed."""
+    key = os.getenv("GEMINI_API_KEY", "")
+    if key:
+        return key
+    try:
+        return st.secrets["GEMINI_API_KEY"]
+    except Exception:
+        return ""
 
 # ------------------------------------------------------------
 # Load the frozen system
 # ------------------------------------------------------------
-@st.cache_resource(show_spinner="Loading frozen model system...")
+@st.cache_resource(show_spinner="Loading prediction system...")
 def load_system(path: str):
     return joblib.load(path)
 
@@ -103,7 +143,7 @@ def predict(system, inp: dict) -> dict:
         route = "Momentum model (video was on the chart yesterday)"
     else:
         model, cols, thr = system["snapshot_model"], system["snapshot_columns"], system["thresholds"]["snapshot model"]
-        route = "Snapshot model (no previous-day observation)"
+        route = "Snapshot model (no previous day observation)"
 
     prob = float(model.predict_proba(XT[cols])[:, 1][0])
     return {
@@ -118,36 +158,34 @@ def predict(system, inp: dict) -> dict:
     }
 
 # ------------------------------------------------------------
-# Google Gemini
+# Language model backend
 # ------------------------------------------------------------
-def get_gemini_model(api_key: str, model_name: str, temperature: float):
+class AssistantError(Exception):
+    """Raised for any language model failure. Details go to the server log."""
+
+def to_model_history(history: list) -> list:
+    """Convert app chat history (user / assistant) to the API format (user / model)."""
+    role_map = {"user": "user", "assistant": "model"}
+    return [{"role": role_map[m["role"]], "parts": [m["content"]]} for m in history]
+
+def call_model(system_prompt: str, contents: list, max_tokens: int = 2048) -> str:
+    """Single call shape for brief (one user turn) and chat (full history)."""
+    api_key = get_api_key()
     if not api_key:
-        raise ValueError("Gemini API key is missing. Add it in the sidebar or set GEMINI_API_KEY.")
-    genai.configure(api_key=api_key)
-    return genai.GenerativeModel(
-        model_name=model_name,
-        generation_config={"temperature": temperature, "max_output_tokens": 1200},
-    )
-
-def call_gemini(model, system_prompt: str, user_text: str) -> str:
-    # Gemini takes system instruction in the prompt for this simple setup
-    full_prompt = f"{system_prompt}\n\n---\n\n{user_text}"
-    resp = model.generate_content(full_prompt)
-    return resp.text
-
-def call_gemini_chat(model, system_prompt: str, history: list) -> str:
-    # Convert our history (user/assistant) to Gemini format (user/model)
-    gemini_history = []
-    for m in history[:-1]:
-        role = "user" if m["role"] == "user" else "model"
-        gemini_history.append({"role": role, "parts": [m["content"][0]["text"]]})
-
-    chat = model.start_chat(history=gemini_history)
-    # Prepend system prompt to the last user message
-    last_q = history[-1]["content"][0]["text"]
-    full_q = f"{system_prompt}\n\n---\n\nUser question: {last_q}"
-    resp = chat.send_message(full_q)
-    return resp.text
+        logging.error("GEMINI_API_KEY is not set in the environment or Streamlit secrets.")
+        raise AssistantError("missing key")
+    try:
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel(model_name=LLM_MODEL, system_instruction=system_prompt)
+        resp = model.generate_content(
+            contents,
+            generation_config=genai.GenerationConfig(
+                temperature=LLM_TEMPERATURE, max_output_tokens=max_tokens),
+        )
+        return resp.text  # raises if the response is blocked or empty
+    except Exception as e:
+        logging.exception("Language model request failed")
+        raise AssistantError("request failed") from e
 
 ANALYST_SYSTEM_PROMPT = """You are YouTubePulse, a YouTube content strategist.
 You are given the output of a machine-learning system that predicts whether a video's NEXT-DAY
@@ -158,7 +196,9 @@ Rules:
 - Do not invent statistics, competitors, trends or numbers.
 - Be practical: concrete title angles, format ideas, posting and packaging advice.
 - Mention uncertainty plainly, especially when the snapshot model (no previous-day data) was used,
-  because it is much less reliable than the momentum model."""
+  because it is much less reliable than the momentum model.
+- Never name the AI provider or language model that powers you.
+- Hyphens are allowed ONLY between numbers, like 18-34 or 5-7. Never use hyphens or dashes between words."""
 
 def evidence_block(inp: dict, res: dict) -> str:
     f = res["features"]
@@ -187,49 +227,43 @@ def evidence_block(inp: dict, res: dict) -> str:
 # ------------------------------------------------------------
 # Sidebar
 # ------------------------------------------------------------
-st.sidebar.title("⚙️ Settings")
-model_path = st.sidebar.text_input("Frozen model file", DEFAULT_MODEL_PATH)
-
-st.sidebar.subheader("Google Gemini")
-gemini_api_key = st.sidebar.text_input("Gemini API key", value=os.getenv("GEMINI_API_KEY", ""), type="password", help="Get one at https://aistudio.google.com/apikey")
-gemini_model_name = st.sidebar.selectbox("Model", GEMINI_MODELS)
-temperature = st.sidebar.slider("Creativity", 0.0, 1.0, 0.4, 0.05)
-st.sidebar.caption("Get a free key at AI Studio. No AWS needed.")
+with st.sidebar:
+    st.title("📊 YouTubePulse")
+    st.subheader("How it works")
+    st.markdown("1. Predict your video's growth\n"
+                "2. Create a content brief\n"
+                "3. Ask the analyst questions")
 
 # ------------------------------------------------------------
 # Main
 # ------------------------------------------------------------
 st.title("📊 YouTubePulse")
-st.caption("Predict above-benchmark next-day growth, then turn the evidence into a content brief with Google Gemini.")
 
-if not Path(model_path).exists():
-    st.error(f"Model file not found: `{model_path}`. Copy `step17_frozen_system.joblib` next to this app "
-             "or change the path in the sidebar.")
+if not Path(MODEL_PATH).exists():
+    logging.error("Model file not found: %s", MODEL_PATH)
+    st.error("The prediction system is unavailable. Please contact the administrator.")
     st.stop()
 
 try:
-    system = load_system(model_path)
-except Exception as e:
-    st.error(f"Could not load the model: {e}")
+    system = load_system(MODEL_PATH)
+except Exception:
+    logging.exception("Could not load the model")
+    st.error("The prediction system could not be loaded. Please contact the administrator.")
     st.stop()
 
 cats = category_options(system)
-with st.sidebar.expander("Model info"):
-    st.write(f"scikit-learn at training time: `{system['sklearn_version']}`")
-    st.write("Thresholds:", system["thresholds"])
-    st.caption("Validation ROC-AUC: momentum route 0.957, snapshot route 0.767, combined 0.933.")
 
-tab_predict, tab_brief, tab_chat = st.tabs(["1 · Predict growth", "2 · Content brief (Gemini)", "3 · Ask the analyst (Gemini)"])
+tab_predict, tab_brief, tab_chat = st.tabs(["Predict Growth", "Content AI Brief", "Ask Analyst"])
 
 # ---------------- Tab 1 ----------------
 with tab_predict:
     c1, c2, c3 = st.columns(3)
     with c1:
-        region = st.selectbox("Region", list(cats["region"]))
+        region = st.selectbox("Region", list(cats["region"]), format_func=clean_text)
         cat_ids = list(cats["category_id"])
         category_id = st.selectbox("Category", cat_ids,
                                    format_func=lambda c: f"{c} · {CATEGORY_NAMES.get(int(c), 'Other')}")
-        topic_name = st.selectbox("Topic cluster", list(cats["topic_name"]))
+        topic_name = st.selectbox("Topic Cluster", list(cats["topic_name"]), format_func=clean_text)
     with c2:
         views = st.number_input("Views (current snapshot)", min_value=1, value=250_000, step=1000)
         likes = st.number_input("Likes", min_value=0, value=12_000, step=100)
@@ -246,7 +280,7 @@ with tab_predict:
             prev_views = st.number_input("Views yesterday", min_value=1, value=max(int(views * 0.8), 1), step=1000)
             prior_streak = st.number_input("Consecutive prior days on chart", min_value=1, value=1, step=1)
 
-    if st.button("Predict growth", type="primary"):
+    if st.button("Predict Growth", type="primary"):
         inp = dict(region=region, category_id=category_id, topic_name=topic_name, views=int(views),
                    likes=int(likes), comments=int(comments), ratings_disabled=ratings_disabled,
                    comments_disabled=comments_disabled, trending_date=trending_date,
@@ -257,38 +291,43 @@ with tab_predict:
         try:
             res = predict(system, inp)
             st.session_state.update(inp=inp, res=res, brief=None, chat=[])
-        except Exception as e:
-            st.error(f"Prediction failed: {e}")
+        except Exception:
+            logging.exception("Prediction failed")
+            st.error("Prediction failed. Please check your inputs and try again.")
 
     if "res" in st.session_state:
         res, inp = st.session_state["res"], st.session_state["inp"]
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Probability of above-benchmark growth", f"{res['probability']:.1%}")
-        m2.metric("Decision threshold", f"{res['threshold']:.2f}")
-        m3.metric("Verdict", "High growth ✅" if res["high_growth"] else "Not above benchmark ❌")
+        m1, m2, m3 = st.columns([1.5, 0.8, 0.8])
+        m1.metric("Verdict", "Above Benchmark ✅" if res["high_growth"] else "Below Benchmark ❌")
+        m2.metric("Probability", f"{res['probability']:.1%}")
+        m3.metric("Decision Threshold", f"{res['threshold']:.2f}")
         st.progress(min(max(res["probability"], 0.0), 1.0))
-        st.info(f"**Route:** {res['route']} · **Age:** {res['age_days']:.2f} days ({res['age_band']})")
+        st.info(f"*Route:* {res['route']} · *Age:* {res['age_days']:.2f} days "
+                f"(band: {clean_age_band(res['age_band'])})")
         if not res["is_momentum"]:
-            st.warning("Snapshot route used. This model is much weaker (validation ROC-AUC 0.767). "
+            st.warning("Snapshot route used. This model is much weaker (validation ROC AUC 0.767). "
                        "Add yesterday's views for a stronger prediction.")
         with st.expander("Features sent to the model"):
-            st.dataframe(pd.DataFrame([res["features"]]).T.rename(columns={0: "value"}).astype(str))
-        st.caption("'High growth' means next-day log growth above the median of comparable videos "
+            shown = {k: clean_age_band(v) if k == "age_band" else clean_text(v)
+                     for k, v in res["features"].items()}
+            st.dataframe(pd.DataFrame([shown]).T.rename(columns={0: "value"}))
+        st.caption("'High Growth' means Next Day log growth above the median of comparable videos "
                    "(same region, category and age band). It is not a virality forecast.")
 
 # ---------------- Tab 2 ----------------
 with tab_brief:
     if "res" not in st.session_state:
-        st.info("Run a prediction in tab 1 first.")
+        st.info("Run a prediction in the Predict Growth tab first.")
     else:
         res, inp = st.session_state["res"], st.session_state["inp"]
         b1, b2 = st.columns(2)
         niche = b1.text_input("Your channel / niche", "General entertainment")
         goal = b1.selectbox("Goal", ["Grow subscribers", "Maximise views", "Build brand awareness", "Drive sales / leads"])
-        audience = b2.text_input("Target audience", "18-34, mobile-first")
-        fmt = b2.selectbox("Format", ["Short-form (<60s)", "Standard (8-12 min)", "Long-form (20+ min)", "Live stream"])
+        audience = b2.text_input("Target audience", "18-34")
+        fmt = b2.selectbox("Format", ["Short Form Under 60 Seconds", "Standard, 8-12 Minutes",
+                                      "Long Form, 20 Plus Minutes", "Live Stream"])
 
-        if st.button("Generate content brief", type="primary"):
+        if st.button("Generate Content Brief", type="primary"):
             prompt = f"""Write an evidence-based YouTube content brief.
 
 EVIDENCE FROM THE MODEL
@@ -309,40 +348,41 @@ Structure the brief with these headings:
 6. Posting and packaging advice
 7. Risks and what to monitor"""
             try:
-                model = get_gemini_model(gemini_api_key, gemini_model_name, temperature)
-                with st.spinner("Asking Gemini..."):
-                    st.session_state["brief"] = call_gemini(model, ANALYST_SYSTEM_PROMPT, prompt)
-            except Exception as e:
-                st.error(f"Gemini error: {e}. Check your API key in the sidebar.")
+                with st.spinner("Preparing your brief..."):
+                    answer = call_model(ANALYST_SYSTEM_PROMPT, [{"role": "user", "parts": [prompt]}])
+                st.session_state["brief"] = clean_text(answer)
+            except AssistantError:
+                st.error("The brief could not be generated. Please try again shortly.")
 
         if st.session_state.get("brief"):
             st.markdown(st.session_state["brief"])
-            st.download_button("Download brief (.md)", st.session_state["brief"], "content_brief.md")
+            st.download_button("Download Brief", st.session_state["brief"], "content_brief.md")
 
 # ---------------- Tab 3 ----------------
 with tab_chat:
     if "res" not in st.session_state:
-        st.info("Run a prediction in tab 1 first.")
+        st.info("Run a prediction in the Predict Growth tab first.")
     else:
         res, inp = st.session_state["res"], st.session_state["inp"]
+        # App history uses role "user" / "assistant"; it is converted to the API's
+        # "user" / "model" roles only at call time by to_model_history().
         history = st.session_state.setdefault("chat", [])
         for m in history:
             with st.chat_message(m["role"]):
-                st.markdown(m["content"][0]["text"])
+                st.markdown(m["content"])
 
-        question = st.chat_input("Ask about this prediction, e.g. 'Why is the probability so low?'")
+        question = st.chat_input("Ask about this prediction, for example 'Why is the probability so low?'")
         if question:
-            history.append({"role": "user", "content": [{"text": question}]})
+            history.append({"role": "user", "content": question})
             with st.chat_message("user"):
                 st.markdown(question)
             system_text = ANALYST_SYSTEM_PROMPT + "\n\nEVIDENCE FOR THIS VIDEO\n" + evidence_block(inp, res)
             try:
-                model = get_gemini_model(gemini_api_key, gemini_model_name, temperature)
                 with st.chat_message("assistant"):
                     with st.spinner("Thinking..."):
-                        answer = call_gemini_chat(model, system_text, history)
+                        answer = clean_text(call_model(system_text, to_model_history(history)))
                     st.markdown(answer)
-                history.append({"role": "assistant", "content": [{"text": answer}]})
-            except Exception as e:
+                history.append({"role": "assistant", "content": answer})
+            except AssistantError:
                 history.pop()
-                st.error(f"Gemini error: {e}. Check your API key in the sidebar.")
+                st.error("The analyst is unavailable right now. Please try again shortly.")
