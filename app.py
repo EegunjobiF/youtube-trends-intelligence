@@ -28,7 +28,7 @@ CATEGORY_NAMES = {
     23: "Comedy", 24: "Entertainment", 25: "News & Politics", 26: "Howto & Style",
     27: "Education", 28: "Science & Technology", 29: "Nonprofits & Activism",
 }
-DEFAULT_MODEL_PATH = "step17_frozen_system.joblib"
+DEFAULT_MODEL_PATH = "pulse_model.joblib"
 
 GEMINI_MODELS = [
     "gemini-2.0-flash",
