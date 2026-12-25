@@ -1,147 +1,135 @@
-# YouTube Trends Collector
+# 📈 YouTubePulse
 
-A single AWS Lambda that, every day at 10:00 AM (Lagos time), pulls the YouTube
-Data API v3 "most popular" chart and writes it to S3 as JSON and CSV.
-The CSV has the exact 16 columns of the historical `USvideos.csv`, so it appends with no cleaning.
+**Which trending YouTube videos still have momentum, and what are they really about?**
 
+A high view count shows what already happened. It does not show whether a video is still climbing. YouTube categories are also too broad to plan content around: "Entertainment" behaves like about 9.7 equally sized topics mixed together.
+
+YouTubePulse tackles both problems. It discovers sharper topics from video titles and tags, estimates whether a trending video will beat the typical next day growth of similar videos, and turns that signal into a content brief with Google Gemini.
+
+![Test results for YouTubePulse compared with simpler methods](Plots/test_results.png)
+
+<table>
+<tr><th>At a glance</th><th>Result</th></tr>
+<tr><td><b>Test ROC AUC</b> (0.5 is a coin toss, 1 is perfect)</td><td><b>0.892</b> on later, unseen dates</td></tr>
+<tr><td>When it flags high growth, how often is it right?</td><td>78.7% (precision)</td></tr>
+<tr><td>How many real high growth cases does it catch?</td><td>79.7% (recall)</td></tr>
+<tr><td>Data</td><td>30,318 videos from the US, Great Britain and Canada</td></tr>
+<tr><td>Built with</td><td>Python, pandas, sklearn, Streamlit, Google Gemini</td></tr>
+</table>
+
+[ADD A SCREENSHOT OF THE RUNNING APP OR A LIVE DEMO LINK]
+
+## What is inside
+
+1. `data` holds the trending video files
+2. `Plots` holds the charts that tell the story
+3. `youtubepulse.ipynb` builds and tests the models
+4. `app.py` runs the web app
+5. `env.example.json` shows which credentials to set
+6. `pulse_model.joblib` stores the saved model
+7. `requirements.txt` lists the packages
+
+## 1. data
+
+The project uses the Kaggle YouTube Trending Video Dataset, covering November 2017 to June 2018. Download these files and place them in `data`:
+
+1. `USvideos.csv`
+2. `GBvideos.csv`
+3. `CAvideos.csv`
+
+After removing exact duplicates there are 120,527 daily records. A video appears once for each day it trends in a country.
+
+## 2. Plots
+
+### Topics that go beyond YouTube categories
+
+![Heatmap of discovered topics against YouTube categories](Plots/Heatmap%20of%20derived%20topics%20against%20YouTube%20categories.png)
+
+Some topics sit neatly inside one category: NBA Basketball is 89.9% Sports. Others cut right across them: Science, Curiosity and Explainers is spread across the equivalent of 9.1 categories.
+
+### Choosing the number of topics
+
+![Four measures used to compare different numbers of topic groups](Plots/Inertia,%20silhouette,%20stability%20and%20largest%20cluster%20size%20for%20K%20from%2010%20to%2050.png)
+
+No single score picked a winner. Ten groups was the most stable choice, but one group swallowed 43.5% of videos. I chose 30 for detail and readability. That is a judgement call, and the groups are only moderately stable.
+
+### Why video age matters
+
+![Typical next day growth by video age and by views](Plots/Median%20next%2Dday%20growth%20by%20video%20age%20and%20by%20views.png)
+
+Newer videos grow much faster. Each video is therefore compared only with videos of a similar age in the same country and category, so the model cannot look clever just by reading age.
+
+## 3. youtubepulse.ipynb
+
+### Finding the topics
+
+1. **Clean the text.** Remove promotional words such as "official" and "HD".
+2. **Turn words into numbers.** TFIDF gives more weight to words that make a video distinctive. Tags count slightly less than titles (weight 0.7).
+3. **Reduce noise.** TruncatedSVD compresses 28,612 terms into 150 signals.
+4. **Group similar videos.** KMeans forms 30 groups. I split one mixed group into Marvel films and Joe Rogan with MMA, then named the topics after manual review.
+
+### Predicting momentum
+
+1. **Measure fairly.** Growth is counted only when the same video appears in the same country the very next day.
+2. **Respect time.** Train on November to March, tune on April, test on May to June.
+3. **Use two models.** One uses the previous day of momentum. The other handles videos without that history.
+4. **Choose what works.** HistGradientBoosting reached a validation ROC AUC of 0.930, against 0.682 for Logistic Regression.
+5. **Check honesty.** Automated checks look for future information leaking into the inputs. Settings were frozen before the test.
+
+### Results on unseen dates
+
+<table>
+<tr><th>Method or situation</th><th>Test ROC AUC</th></tr>
+<tr><td><b>YouTubePulse, all test records</b></td><td><b>0.892</b> (95% interval 0.885 to 0.899)</td></tr>
+<tr><td>Logistic Regression</td><td>0.707</td></tr>
+<tr><td>Guess based on past rates</td><td>0.551</td></tr>
+<tr><td>YouTubePulse with previous day data</td><td>0.912</td></tr>
+<tr><td>Simple "repeat yesterday" rule on those same records</td><td>0.876</td></tr>
+<tr><td>YouTubePulse without previous day data</td><td>0.749</td></tr>
+</table>
+
+### Where it falls short
+
+1. **Recent momentum does most of the work.** The simple rule comes close to the model.
+2. **Topics add little to prediction.** Their value is in describing content.
+3. **Very new videos are a coin toss.** ROC AUC is 0.509 under one day old, on a small sample.
+4. **Canada is weaker.** ROC AUC is 0.788, and only 39.9% of its records could be followed to the next day.
+5. **The data is old and covers only trending videos.** It has not been tested on current YouTube.
+6. **Topic coverage is imperfect.** About a quarter of grouped videos are General or Mixed, and 2,086 titles mostly in other alphabets were left out.
+7. **Topics were learned from all periods,** including the dates later used for testing.
+
+It does **not** predict virality or explain what causes a video to grow.
+
+### Skills this project shows
+
+Data cleaning, text analysis, clustering, feature engineering, testing over time, leakage checks, honest model comparison, and app building.
+
+## 4. app.py
+
+The Streamlit app takes details about a video and turns the momentum prediction into a content brief using Google Gemini.
+
+[CONFIRM THE APP INPUTS, OUTPUTS AND ANY OTHER FEATURES]
+
+Start it from the project folder:
+
+```bash
+streamlit run app.py
 ```
-EventBridge Scheduler (10:00 Africa/Lagos) -> Lambda (collector) -> S3
-s3://youtube-trends-intelligence-data-feranmi/raw/youtube/trending/year=YYYY/month=MM/day=DD/trending_YYYY-MM-DDTHH-MM-SSZ.{json,csv}
-```
 
-## Repo layout
+## 5. env.example.json
 
-```
-youtube-trends-collector/
-├── src/lambda_function.py          # the only code that ships to Lambda (lambda_handler entrypoint)
-├── notebooks/01_collector_dev.ipynb# local dev/test notebook; imports src/, no duplicated logic
-├── tests/test_lambda_function.py   # offline unit tests (pytest)
-├── iam/                            # IAM policies + scheduler target (JSON)
-├── scripts/package.py              # builds build/collector.zip (cross-platform)
-├── requirements.txt                # LOCAL dev dependencies only
-├── .env.example  env.example.json  # copy to .env / env.json (both git-ignored)
-├── .gitignore
-└── README.md
-```
+Use this file as the template for your Gemini credentials. Never commit a real key.
 
-## Why zip (not SAM)
+[ADD THE SETTING NAMES AND WHERE TO SAVE YOUR OWN COPY]
 
-The collector has one file and no third-party dependencies (`boto3` is built into the
-Lambda runtime), so a zip + AWS CLI is the simplest deploy. Move to AWS SAM/Terraform
-if you later add more functions or want the schedule and IAM defined as code.
+## 6. pulse_model.joblib
 
-## 1. Local setup (Anaconda)
+The saved model file for the project.
 
-```
-conda create -n yt-collector python=3.12 -y
-conda activate yt-collector
-pip install -r requirements.txt
-copy .env.example .env        (Windows)   |   cp .env.example .env   (Mac/Linux)
-```
-Edit `.env` and paste your real key (39 characters, starts with `AIza`). Never commit it.
+[CONFIRM THAT THE APP LOADS THIS FILE AND THAT IT IS THE MODEL TESTED ABOVE]
 
-## 2. Test locally
+## 7. requirements.txt
 
-```
-pytest                         # offline unit tests
-jupyter notebook               # open notebooks/01_collector_dev.ipynb, Kernel > Restart & Run All
-```
-Cell 1 stops with a clear message if the key is empty, a placeholder, or the wrong length.
-Cell 5 writes to `raw/youtube/_local_test/` using your local AWS credentials
-(`aws configure`); Cell 7 deletes those test files.
+Install the packages listed in `requirements.txt` with pip before running the notebook or the app.
 
-## 3. IAM role for the Lambda
-
-Replace `<ACCOUNT_ID>` (find it with `aws sts get-caller-identity`). Run from the repo root:
-
-```
-aws iam create-role --role-name youtube-collector-role --assume-role-policy-document file://iam/trust-policy.json
-aws iam attach-role-policy --role-name youtube-collector-role --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
-aws iam put-role-policy --role-name youtube-collector-role --policy-name s3-put-trending --policy-document file://iam/lambda-s3-put-policy.json
-```
-`iam/lambda-s3-put-policy.json` allows only `s3:PutObject` on `raw/youtube/trending/*`.
-`AWSLambdaBasicExecutionRole` is the minimum that lets the function write CloudWatch logs;
-without it you would have no logs to check.
-
-## 4. Create the Lambda (deploy from local)
-
-Use the same region as your bucket (`aws s3api get-bucket-location --bucket youtube-trends-intelligence-data-feranmi`).
-
-```
-copy env.example.json env.json     (then edit env.json and paste your real key)
-python scripts/package.py
-aws lambda create-function --function-name youtube-trending-collector --runtime python3.12 --handler lambda_function.lambda_handler --role arn:aws:iam::<ACCOUNT_ID>:role/youtube-collector-role --zip-file fileb://build/collector.zip --timeout 60 --memory-size 256 --environment file://env.json
-```
-(If the role was just created and you get "cannot be assumed", wait 10 seconds and retry.)
-
-Optional variables: `REGION_CODE` (default `US`), `MAX_VIDEOS` (default `200`), `S3_PREFIX`.
-
-Redeploy after code changes:
-```
-python scripts/package.py
-aws lambda update-function-code --function-name youtube-trending-collector --zip-file fileb://build/collector.zip
-```
-Change env vars: edit `env.json`, then
-`aws lambda update-function-configuration --function-name youtube-trending-collector --environment file://env.json`
-
-## 5. Test it in AWS
-
-```
-aws lambda invoke --function-name youtube-trending-collector --cli-binary-format raw-in-base64-out --payload "{}" out.json
-type out.json            (Mac/Linux: cat out.json)
-```
-Expect `{"statusCode": 200, "body": "{... \"records\": 200 ...}"}` and two new files under
-`raw/youtube/trending/year=.../month=.../day=.../`.
-
-## 6. Schedule: every day at 10:00 AM
-
-| What you mean | Service | Expression | Timezone |
-|---|---|---|---|
-| **10:00 AM Lagos** (recommended) | EventBridge **Scheduler** | `cron(0 10 * * ? *)` | `Africa/Lagos` |
-| 10:00 AM Lagos, legacy EventBridge rule (UTC only) | EventBridge rule | `cron(0 9 * * ? *)` | UTC |
-| 10:00 AM UTC (= 11:00 AM Lagos) | EventBridge rule | `cron(0 10 * * ? *)` | UTC |
-
-Lagos is UTC+1 all year (no daylight saving), so 09:00 UTC is always 10:00 Lagos.
-Legacy rules always run in UTC; Scheduler lets you set the timezone directly.
-
-Create the Scheduler role and schedule (replace `<ACCOUNT_ID>` and `<REGION>` in the two
-`iam/scheduler-*.json` files first):
-
-```
-aws iam create-role --role-name youtube-collector-scheduler-role --assume-role-policy-document file://iam/scheduler-trust-policy.json
-aws iam put-role-policy --role-name youtube-collector-scheduler-role --policy-name invoke-collector --policy-document file://iam/scheduler-invoke-policy.json
-aws scheduler create-schedule --name youtube-trending-daily-10am --schedule-expression "cron(0 10 * * ? *)" --schedule-expression-timezone "Africa/Lagos" --flexible-time-window Mode=OFF --target file://iam/scheduler-target.json
-```
-The target allows 2 retries within 1 hour, so a failed run does not retry for a day.
-
-## 7. CloudWatch logs
-
-```
-aws logs tail /aws/lambda/youtube-trending-collector --since 1h
-aws logs tail /aws/lambda/youtube-trending-collector --follow
-```
-Or Console > CloudWatch > Log groups > `/aws/lambda/youtube-trending-collector`.
-A healthy run logs `Fetched 200 trending videos`, two `Wrote s3://...` lines and `Run complete`.
-Failures log the HTTP status and Google's message (the API key is never logged).
-
-## 8. Stop / pause / resume
-
-Pause (keeps the schedule, can resume):
-```
-aws scheduler update-schedule --name youtube-trending-daily-10am --schedule-expression "cron(0 10 * * ? *)" --schedule-expression-timezone "Africa/Lagos" --flexible-time-window Mode=OFF --target file://iam/scheduler-target.json --state DISABLED
-```
-Resume: same command with `--state ENABLED`.
-Stop permanently: `aws scheduler delete-schedule --name youtube-trending-daily-10am`
-Optional cleanup: `aws lambda delete-function --function-name youtube-trending-collector`
-
-## Data notes
-
-- `trending_date` is the run date in UTC (`YYYY-MM-DD`), never the publish date.
-- `publish_time` is normalised to the historical format `2017-11-13T17:13:01.000Z`.
-- `tags` joined with `|`, empty string when none. Thumbnail is always `default.url`.
-- `dislikes` is always 0: YouTube removed public dislike counts in December 2021.
-- `comments_disabled` is True when `commentCount` is missing; `ratings_disabled` is True when
-  `likeCount` is missing. Booleans are written `True`/`False`, like USvideos.csv (pandas reads either case).
-- Each run writes a new timestamped file. Manual test invokes on the same day create extra files,
-  so de-duplicate on (`video_id`, `trending_date`) before appending to history.
-- Quota: one run is about 4 API calls (1 unit each) against the default 10,000 units/day.
+**Built by Eegunjobi Feranmi**
