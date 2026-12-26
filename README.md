@@ -79,7 +79,7 @@ That is why YouTubePulse discovers its own topics from titles and tags, instead 
 
 ### Choosing the number of topics
 
-![Four measures used to compare different numbers of topic groups](Plots/Inertia,%20silhouette,%20stability%20and%20largest%20cluster%20for%20K%20from%2010%20to%2050.png)
+![Four measures used to compare different numbers of topic groups](<Plots/Inertia, silhouette, stability and largest cluster size for K from 10 to 50.png>)
 
 There was no single best number of topics, so four measures were compared across K values from 10 to 50: inertia, silhouette score, cluster stability, and the size of the largest cluster.
 
