@@ -135,11 +135,6 @@ First, YouTubePulse clearly outperforms both Logistic Regression and the histori
 Second, previous day momentum is powerful. Even a simple "repeat yesterday" rule reaches 0.876 on records where that history exists. YouTubePulse improves on that rule to 0.912, rather than merely copying it.
 
 Performance is weaker for cold start videos without previous day data, at 0.749. That is the hardest case, and the clearest area for future improvement.
-1. Clone the repository
-
-```bash
-git clone https://github.com/EegunjobiF/youtube-trends-intelligence.git
-cd youtube-trends-intelligence
 
 ## Limitations
 
@@ -181,3 +176,9 @@ The priority is current data validation. Without that, improvements to the model
 1. datasnaek. *Trending YouTube Video Statistics* [Dataset]. Kaggle. https://www.kaggle.com/datasets/datasnaek/youtube-new
 2. Pedregosa, F. et al. *Scikit-learn: Machine Learning in Python*. Journal of Machine Learning Research, 2011. https://scikit-learn.org
 3. Streamlit. *Streamlit Documentation*. https://docs.streamlit.io
+
+ Clone the repository
+
+```bash
+git clone https://github.com/EegunjobiF/youtube-trends-intelligence.git
+cd youtube-trends-intelligence
