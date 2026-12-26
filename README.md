@@ -1,135 +1,178 @@
-# 📈 YouTubePulse
+# YouTubePulse &mdash; Trending Momentum & Topic Intelligence
 
-**Which trending YouTube videos still have momentum, and what are they really about?**
+## End-to-End Momentum Scoring & Topic Modelling Pipeline
 
-A high view count shows what already happened. It does not show whether a video is still climbing. YouTube categories are also too broad to plan content around: "Entertainment" behaves like about 9.7 equally sized topics mixed together.
+**Author:** Eegunjobi Feranmi | **Dataset:** YouTube Trending Videos | **Domain:** Social Media / Content Analytics
 
-YouTubePulse tackles both problems. It discovers sharper topics from video titles and tags, estimates whether a trending video will beat the typical next day growth of similar videos, and turns that signal into a content brief with Google Gemini.
+---
+## Overview
 
-![Test results for YouTubePulse compared with simpler methods](Plots/test_results.png)
+View count tells you what already happened. It does not tell you what happens next. A video with 5 million views could be finished, while a video with 500,000 views could just be getting started. YouTube's own categories do not help much either. "Entertainment" is so broad it behaves like roughly 9.7 different topics mixed into one label. YouTubePulse solves both problems. It discovers sharper, real topics from video titles and tags, predicts whether a trending video will outperform the typical next day growth of similar videos, and uses generative AI to turn that signal into a ready to use content brief.
 
-<table>
-<tr><th>At a glance</th><th>Result</th></tr>
-<tr><td><b>Test ROC AUC</b> (0.5 is a coin toss, 1 is perfect)</td><td><b>0.892</b> on later, unseen dates</td></tr>
-<tr><td>When it flags high growth, how often is it right?</td><td>78.7% (precision)</td></tr>
-<tr><td>How many real high growth cases does it catch?</td><td>79.7% (recall)</td></tr>
-<tr><td>Data</td><td>30,318 videos from the US, Great Britain and Canada</td></tr>
-<tr><td>Built with</td><td>Python, pandas, sklearn, Streamlit, Google Gemini</td></tr>
-</table>
+## Results at a Glance
 
-[ADD A SCREENSHOT OF THE RUNNING APP OR A LIVE DEMO LINK]
+YouTubePulse was tested on later, unseen dates, not random rows from the same period. That matters because in real use, the model has to judge tomorrow's videos, not yesterday's.
 
-## What is inside
+| Metric | Result |
+| --- | --- |
+| **Test ROC AUC** | **0.892** |
+| **Precision** | **78.7%** when it flags a video for high growth, it is right |
+| **Recall** | **79.7%** of real high growth videos are caught |
+| **Data** | 30,318 trending videos from the US, Great Britain, and Canada |
+| **Built with** | Python, pandas, scikit-learn, Streamlit, and generative AI |
+**Live demo:** [Open YouTubePulse](https://youtubepulse.streamlit.app)
 
-1. `data` holds the trending video files
-2. `Plots` holds the charts that tell the story
-3. `youtubepulse.ipynb` builds and tests the models
-4. `app.py` runs the web app
-5. `env.example.json` shows which credentials to set
-6. `pulse_model.joblib` stores the saved model
-7. `requirements.txt` lists the packages
+## Data Architecture
 
-## 1. data
+The project follows a structured data processing and modelling workflow, moving from historical YouTube trending data through data preparation, topic identification, feature engineering, and momentum modelling to application-level consumption.
 
-The project uses the Kaggle YouTube Trending Video Dataset, covering November 2017 to June 2018. Download these files and place them in `data`:
+### Repository Structure
 
-1. `USvideos.csv`
-2. `GBvideos.csv`
-3. `CAvideos.csv`
+```text
+youtube-trends-intelligence/
+│
+├── Plots/                       # Visual outputs from exploratory analysis,
+│                                # topic evaluation, and growth analysis
+│
+├── .gitignore                   # Excludes temporary files and untracked assets
+│
+├── README.md                    # Project documentation and methodology
+│
+├── app.py                       # Streamlit interface for presenting insights
+│                                # and interacting with the trained model
+│
+├── pulse_model.joblib           # Serialized model artifact for video
+│                                # momentum assessment
+│
+├── requirements.txt             # Project dependencies
+│
+└── youtubepulse.ipynb            # End-to-end data processing, exploratory
+                                 # analysis, topic discovery, feature
+                                 # engineering, and model development
+```
 
-After removing exact duplicates there are 120,527 daily records. A video appears once for each day it trends in a country.
+## Data
 
-## 2. Plots
+This project uses the Kaggle YouTube Trending Video Dataset, originally collected from YouTube's daily trending lists between November 2017 and June 2018.
 
-### Topics that go beyond YouTube categories
+The analysis covers three countries:
+
+1. `USvideos.csv` for the United States
+2. `GBvideos.csv` for Great Britain
+3. `CAvideos.csv` for Canada
+
+After removing exact duplicates, the dataset contains 120,527 daily records. Each record represents one video trending in one country on one day, so the same video can appear multiple times if it trends for several days or in multiple countries.
+
+For modelling, these daily records were consolidated into 30,318 unique trending videos with next day growth outcomes.
+
+## Key Findings
+
+### Discovered topics go beyond YouTube categories
 
 ![Heatmap of discovered topics against YouTube categories](Plots/Heatmap%20of%20derived%20topics%20against%20YouTube%20categories.png)
 
-Some topics sit neatly inside one category: NBA Basketball is 89.9% Sports. Others cut right across them: Science, Curiosity and Explainers is spread across the equivalent of 9.1 categories.
+YouTube categories sometimes describe a topic well, and sometimes hide it completely.
+
+NBA Basketball sits neatly inside one category, with 89.9% of its videos labelled as Sports. Science, Curiosity and Explainers is the opposite. It is spread across the equivalent of 9.1 YouTube categories, so no single category captures what those videos are really about.
+
+That is why YouTubePulse discovers its own topics from titles and tags, instead of relying on YouTube categories alone.
 
 ### Choosing the number of topics
 
-![Four measures used to compare different numbers of topic groups](Plots/Inertia,%20silhouette,%20stability%20and%20largest%20cluster%20size%20for%20K%20from%2010%20to%2050.png)
+![Four measures used to compare different numbers of topic groups](Plots/Inertia,%20silhouette,%20stability%20and%20largest%20cluster%20for%20K%20from%2010%20to%2050.png)
 
-No single score picked a winner. Ten groups was the most stable choice, but one group swallowed 43.5% of videos. I chose 30 for detail and readability. That is a judgement call, and the groups are only moderately stable.
+There was no single best number of topics, so four measures were compared across K values from 10 to 50: inertia, silhouette score, cluster stability, and the size of the largest cluster.
+
+K = 10 was the most stable option, but it was too coarse for content planning. One cluster alone contained 43.5% of all videos, which hides the differences the project is trying to reveal.
+
+K = 30 was selected as the best balance between detail and readability. It produces topics that are specific enough to act on, without fragmenting the data into groups too small to interpret. The trade-off is moderate cluster stability, which is reported here rather than hidden.
 
 ### Why video age matters
 
 ![Typical next day growth by video age and by views](Plots/Median%20next%2Dday%20growth%20by%20video%20age%20and%20by%20views.png)
 
-Newer videos grow much faster. Each video is therefore compared only with videos of a similar age in the same country and category, so the model cannot look clever just by reading age.
+Newer trending videos grow much faster than older ones. Without controlling for this, a model could appear accurate simply by learning that young videos grow, rather than learning which videos have genuine momentum.
 
-## 3. youtubepulse.ipynb
+To prevent that, each video is compared only with a peer group of videos of a similar age, in the same country and category. The prediction target is therefore not raw growth, but whether a video will outperform the typical next day growth of comparable videos.
 
-### Finding the topics
+This makes the task harder, but the signal more meaningful.
 
-1. **Clean the text.** Remove promotional words such as "official" and "HD".
-2. **Turn words into numbers.** TFIDF gives more weight to words that make a video distinctive. Tags count slightly less than titles (weight 0.7).
-3. **Reduce noise.** TruncatedSVD compresses 28,612 terms into 150 signals.
-4. **Group similar videos.** KMeans forms 30 groups. I split one mixed group into Marvel films and Joe Rogan with MMA, then named the topics after manual review.
+## How It Works
 
-### Predicting momentum
+YouTubePulse has two stages. First, it discovers what trending videos are really about. Second, it predicts which of them still have momentum.
 
-1. **Measure fairly.** Growth is counted only when the same video appears in the same country the very next day.
-2. **Respect time.** Train on November to March, tune on April, test on May to June.
-3. **Use two models.** One uses the previous day of momentum. The other handles videos without that history.
-4. **Choose what works.** HistGradientBoosting reached a validation ROC AUC of 0.930, against 0.682 for Logistic Regression.
-5. **Check honesty.** Automated checks look for future information leaking into the inputs. Settings were frozen before the test.
+### Stage 1: Discovering topics
 
+1. **Clean the text.** Promotional terms such as "official" and "HD" are removed from titles and tags.
+2. **Vectorise the text.** TF-IDF weights words by how distinctive they are. Tags are weighted at 0.7 relative to titles, because titles carry the stronger signal.
+3. **Reduce dimensionality.** TruncatedSVD compresses 28,612 terms into 150 latent signals, removing noise while preserving meaning.
+4. **Cluster similar videos.** KMeans forms 30 topic groups. One mixed cluster was manually split into Marvel films and Joe Rogan with MMA, and all topics were named after manual review of their top terms and example videos.
+
+### Stage 2: Predicting momentum
+
+1. **Define growth fairly.** Next day growth is measured only when the same video appears in the same country on the following day.
+2. **Respect time.** The model is trained on November to March, tuned on April, and tested on May to June. No future data is used to predict the past.
+3. **Handle cold starts.** Two models are used: one for videos with a previous day of momentum history, and one for videos without it.
+4. **Select by validation.** HistGradientBoosting reached a validation ROC AUC of 0.930, compared with 0.682 for Logistic Regression, and was selected for the final system.
+5. **Check for leakage.** Automated checks verify that no future information enters the inputs, and all settings were frozen before final testing.
 ### Results on unseen dates
 
-<table>
-<tr><th>Method or situation</th><th>Test ROC AUC</th></tr>
-<tr><td><b>YouTubePulse, all test records</b></td><td><b>0.892</b> (95% interval 0.885 to 0.899)</td></tr>
-<tr><td>Logistic Regression</td><td>0.707</td></tr>
-<tr><td>Guess based on past rates</td><td>0.551</td></tr>
-<tr><td>YouTubePulse with previous day data</td><td>0.912</td></tr>
-<tr><td>Simple "repeat yesterday" rule on those same records</td><td>0.876</td></tr>
-<tr><td>YouTubePulse without previous day data</td><td>0.749</td></tr>
-</table>
+The final model was evaluated once on May to June data that it had never seen during training or tuning.
 
-### Where it falls short
+| Method or situation | Test ROC AUC |
+| --- | --- |
+| **YouTubePulse, all test records** | **0.892** (95% interval: 0.885 to 0.899) |
+| Logistic Regression | 0.707 |
+| Baseline based on historical rates | 0.551 |
+| YouTubePulse with previous day data | 0.912 |
+| Simple "repeat yesterday" rule, same records | 0.876 |
+| YouTubePulse without previous day data | 0.749 |
 
-1. **Recent momentum does most of the work.** The simple rule comes close to the model.
-2. **Topics add little to prediction.** Their value is in describing content.
-3. **Very new videos are a coin toss.** ROC AUC is 0.509 under one day old, on a small sample.
-4. **Canada is weaker.** ROC AUC is 0.788, and only 39.9% of its records could be followed to the next day.
-5. **The data is old and covers only trending videos.** It has not been tested on current YouTube.
-6. **Topic coverage is imperfect.** About a quarter of grouped videos are General or Mixed, and 2,086 titles mostly in other alphabets were left out.
-7. **Topics were learned from all periods,** including the dates later used for testing.
+Two findings matter here.
 
-It does **not** predict virality or explain what causes a video to grow.
+First, YouTubePulse clearly outperforms both Logistic Regression and the historical baseline, so the signal is not explained by category or country alone.
 
-### Skills this project shows
+Second, previous day momentum is powerful. Even a simple "repeat yesterday" rule reaches 0.876 on records where that history exists. YouTubePulse improves on that rule to 0.912, rather than merely copying it.
 
-Data cleaning, text analysis, clustering, feature engineering, testing over time, leakage checks, honest model comparison, and app building.
+Performance is weaker for cold start videos without previous day data, at 0.749. That is the hardest case, and the clearest area for future improvement.
 
-## 4. app.py
+## Limitations
 
-The Streamlit app takes details about a video and turns the momentum prediction into a content brief using Google Gemini.
+1. **Recent momentum carries most of the signal.** A simple "repeat yesterday" rule performs close to the full model on records with previous day data.
+2. **Topics contribute little to prediction.** Their main value is descriptive: they explain what a video is about, rather than substantially improving the momentum forecast.
+3. **Very new videos remain difficult to predict.** For videos under one day old, ROC AUC is 0.509 on a small sample, close to chance.
+4. **Performance is weaker in Canada.** ROC AUC is 0.788, and only 39.9% of Canadian records could be followed to the next day.
+5. **The data is historical and selective.** It covers trending videos from 2017 to 2018 only, and the system has not been validated on current YouTube behaviour.
+6. **Topic coverage is imperfect.** About a quarter of clustered videos fall into General or Mixed topics, and 2,086 titles, mostly in non-Latin alphabets, were excluded from topic discovery.
+7. **Topics were learned across all periods.** This includes dates later used for testing, so topic discovery was not strictly separated by time, even though the prediction model was.
 
-[CONFIRM THE APP INPUTS, OUTPUTS AND ANY OTHER FEATURES]
+YouTubePulse does **not** predict virality from upload, and it does not explain what causes a video to grow. It estimates momentum among videos that are already trending.
+## Tech Stack
 
-Start it from the project folder:
+| Tool | Purpose |
+| --- | --- |
+| **Python** | Core language for data processing, modelling, and the application |
+| **pandas** | Data cleaning, merging, and feature engineering |
+| **scikit-learn** | TF-IDF, TruncatedSVD, KMeans clustering, and HistGradientBoosting |
+| **Jupyter Notebook** | Exploratory analysis, topic discovery, and model development |
+| **joblib** | Saving and loading the trained momentum model |
+| **Streamlit** | Interactive web application and live demo |
+| **Google Gemini API** | Generating structured content briefs from momentum signals |
+| **GitHub** | Version control and project documentation |
 
-```bash
-streamlit run app.py
-```
+## Future Improvements
 
-## 5. env.example.json
+1. **Validate on current YouTube data.** Rebuild the pipeline using recent trending data to test whether the momentum patterns from 2017 to 2018 still hold today.
+2. **Improve cold start prediction.** Add channel history, upload timing, title features, and early engagement velocity to improve performance for very new videos and videos without previous day data.
+3. **Strengthen topic quality.** Reduce the share of General and Mixed topics through better text cleaning, multilingual support for non-Latin titles, and periodic retraining of topics on recent data only.
+4. **Separate topic discovery by time.** Learn topics only from the training period, then apply them to validation and test periods, for a stricter evaluation.
+5. **Improve country coverage.** Investigate the weaker follow up rate and performance in Canada, and extend the system beyond the US, Great Britain, and Canada.
+6. **Close the loop on content briefs.** Track whether briefs generated from high momentum topics lead to stronger content performance, rather than only generating recommendations.
 
-Use this file as the template for your Gemini credentials. Never commit a real key.
+The priority is current data validation. Without that, improvements to the model risk optimising for a version of YouTube that no longer exists.
 
-[ADD THE SETTING NAMES AND WHERE TO SAVE YOUR OWN COPY]
+## References
 
-## 6. pulse_model.joblib
-
-The saved model file for the project.
-
-[CONFIRM THAT THE APP LOADS THIS FILE AND THAT IT IS THE MODEL TESTED ABOVE]
-
-## 7. requirements.txt
-
-Install the packages listed in `requirements.txt` with pip before running the notebook or the app.
-
-**Built by Eegunjobi Feranmi**
+1. datasnaek. *Trending YouTube Video Statistics* [Dataset]. Kaggle. https://www.kaggle.com/datasets/datasnaek/youtube-new
+2. Pedregosa, F. et al. *Scikit-learn: Machine Learning in Python*. Journal of Machine Learning Research, 2011. https://scikit-learn.org
+3. Streamlit. *Streamlit Documentation*. https://docs.streamlit.io
